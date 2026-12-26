@@ -59,14 +59,14 @@ a{color:var(--blue)}
 <div class="grid">
 <section class="card">
 <h2>١) طلب وارد من المتجر</h2>
-<label>رقم الطلب</label><input id="oid" value="ORD-1042">
-<label>هاتف العميل (جرّب أرقاماً عربية ٠٧٧١…)</label><input id="phone" value="٠٧٧١٧٩٦٣٦٨">
+<label for="oid">رقم الطلب</label><input id="oid" value="ORD-1042">
+<label for="phone">هاتف العميل (جرّب أرقاماً عربية ٠٧٧١…)</label><input id="phone" value="٠٧٧١٧٩٦٣٦٨">
 <div class="row">
-<div><label>الصنف</label><input id="item" value="قهوة عربية 500غ"></div>
-<div><label>الكمية</label><input id="qty" type="number" value="2" min="1"></div>
-<div><label>السعر</label><input id="price" type="number" value="4500" min="0"></div>
+<div><label for="item">الصنف</label><input id="item" value="قهوة عربية 500غ"></div>
+<div><label for="qty">الكمية</label><input id="qty" type="number" value="2" min="1"></div>
+<div><label for="price">السعر</label><input id="price" type="number" value="4500" min="0"></div>
 </div>
-<label>الإجمالي المُرسل من المتجر (غيّره لترى الرفض)</label><input id="total" type="number" value="9000">
+<label for="total">الإجمالي المُرسل من المتجر (غيّره لترى الرفض)</label><input id="total" type="number" value="9000">
 <label class="switch"><input type="checkbox" id="failFirst"> النظام المستقبِل متعطّل في المحاولة الأولى</label>
 <label class="switch"><input type="checkbox" id="failAlways"> النظام المستقبِل متعطّل دائماً (Dead Letter)</label>
 <div class="btns">
