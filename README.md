@@ -1,5 +1,6 @@
 # مزامنة طلبات عربية — Arabic Order Sync Automation
 
+**▶ نموذج حي يعمل:** https://alrfide.github.io/arabic-order-sync/ — أرسل Webhook موقّعاً وشاهد منع التكرار ورفض التزوير وإعادة المحاولة حتى Dead Letter (بيانات تجريبية).
 ![cover](docs/cover.png)
 
 > مشروع عرض (showcase) ببيانات تجريبية، يثبت نمط تكامل إنتاجي كامل: استقبال طلبات متجر عبر Webhook وتسليمها لنظام آخر دون فقد أو تكرار.
