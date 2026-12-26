@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مزامنة طلبات عربية — نموذج حي تفاعلي</title>
+<meta name="description" content="نموذج حي: Webhook موقّع HMAC، منع تكرار، إعادة محاولة بتراجع أسي، وتطبيع أرقام عربية — بلا فقد طلب ولا تسليم مكرر.">
+<style>
+:root{--bg:#0f1b2d;--card:#16263d;--line:#27405f;--txt:#eef4fb;--mut:#9db4cc;--acc:#2fbf71;--warn:#f5b544;--bad:#f0645a;--blue:#4da3ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+header{padding:26px 0 8px}h1{margin:0 0 6px;font-size:clamp(24px,4.5vw,38px)}
+.sub{color:var(--mut);max-width:720px}.badge{display:inline-block;background:#123524;color:#7fe3ae;border:1px solid #1f5c3d;border-radius:999px;padding:2px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{margin:0 0 10px;font-size:18px}label{display:block;color:var(--mut);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:#0c1626;color:var(--txt);font-size:16px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{border:0;border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.b-main{background:var(--acc);color:#06220f;font-weight:700}.b-sec{background:#1d3352;color:var(--txt);border:1px solid var(--line)}
+.b-bad{background:#3a1d1a;color:#ffb3ab;border:1px solid #6b332c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#0c1626;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px}.stat span{color:var(--mut);font-size:13px}
+#log{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.ev{background:#0c1626;border:1px solid var(--line);border-inline-start:4px solid var(--blue);border-radius:10px;padding:10px 12px;font-size:15px}
+.ev.ok{border-inline-start-color:var(--acc)}.ev.warn{border-inline-start-color:var(--warn)}.ev.bad{border-inline-start-color:var(--bad)}
+.ev small{color:var(--mut);display:block}
+code{background:#0c1626;padding:1px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
+.note{color:var(--mut);font-size:14px;margin-top:14px}
+a{color:var(--blue)}
+.switch{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--mut);font-size:15px}
+.switch input{width:auto;transform:scale(1.3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="badge">نموذج حي تفاعلي — بيانات تجريبية</span>
+<h1>مزامنة طلبات عربية بلا فقد ولا تكرار</h1>
+<p class="sub">جرّب خط الأنابيب بنفسك: طلب يصل عبر Webhook موقّع، يُطبَّع عربياً، يُسلَّم مرة واحدة فقط حتى لو أُعيد إرساله، ويُعاد تلقائياً إن تعطّل النظام المستقبِل. هذا النموذج يعمل في متصفحك محاكاةً لمنطق المشروع الأصلي بلغة Python (16 اختباراً).</p>
+</header>
+
+<div class="grid">
+<section class="card">
+<h2>١) طلب وارد من المتجر</h2>
+<label>رقم الطلب</label><input id="oid" value="ORD-1042">
+<label>هاتف العميل (جرّب أرقاماً عربية ٠٧٧١…)</label><input id="phone" value="٠٧٧١٧٩٦٣٦٨">
+<div class="row">
+<div><label>الصنف</label><input id="item" value="قهوة عربية 500غ"></div>
+<div><label>الكمية</label><input id="qty" type="number" value="2" min="1"></div>
+<div><label>السعر</label><input id="price" type="number" value="4500" min="0"></div>
+</div>
+<label>الإجمالي المُرسل من المتجر (غيّره لترى الرفض)</label><input id="total" type="number" value="9000">
+<label class="switch"><input type="checkbox" id="failFirst"> النظام المستقبِل متعطّل في المحاولة الأولى</label>
+<label class="switch"><input type="checkbox" id="failAlways"> النظام المستقبِل متعطّل دائماً (Dead Letter)</label>
+<div class="btns">
+<button class="b-main" id="send">إرسال Webhook موقّع</button>
+<button class="b-sec" id="resend">إعادة إرسال الطلب نفسه</button>
+<button class="b-bad" id="forge">إرسال بتوقيع مزوّر</button>
+</div>
+</section>
+
+<section class="card">
+<h2>٢) ما يفعله خط الأنابيب</h2>
+<p>١. <b>تحقق HMAC-SHA256</b> — التوقيع المزوّر يُرفض قبل أي معالجة.<br>
+٢. <b>تطبيع عربي</b> — الأرقام العربية تصبح غربية، والهاتف المحلي يصبح دولياً <code>+967…</code>، وأي إجمالي لا يطابق مجموع الأصناف يُرفض.<br>
+٣. <b>منع التكرار</b> — رقم الطلب مفتاح فريد؛ إعادة الإرسال تعود <code>duplicate</code> بلا تسليم ثانٍ.<br>
+٤. <b>إعادة محاولة</b> بتراجع أسي (٢، ٤، ٨ ثوانٍ… مضغوطة هنا للعرض) ثم <b>Dead Letter</b> موثّق بسبب الفشل بدل الضياع الصامت.<br>
+٥. <b>إشعار عميل عربي</b> جاهز لواتساب بالرقم المُطبَّع.</p>
+<div class="stats">
+<div class="stat"><b id="sDelivered">0</b><span>سُلّم</span></div>
+<div class="stat"><b id="sDup">0</b><span>تكرار مُنع</span></div>
+<div class="stat"><b id="sRejected">0</b><span>رُفض</span></div>
+<div class="stat"><b id="sDead">0</b><span>Dead Letter</span></div>
+</div>
+</section>
+</div>
+
+<div id="log" aria-live="polite"></div>
+
+<p class="note">الكود الأصلي والاختبارات: <a href="https://github.com/alrfide/arabic-order-sync">github.com/alrfide/arabic-order-sync</a> — Python قياسي بلا تبعيات، سجل Idempotency في SQLite، وحسابات Decimal دقيقة. بناء: عبد العليم الرفيد.</p>
+</div>
+
+<script>
+"use strict";
+function normalizeDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
+function normalizePhone(raw){
+  var p=normalizeDigits(raw).replace(/[\s\-()]/g,"");
+  if(p.indexOf("+")===0)return p;
+  if(p.indexOf("00")===0)return "+"+p.slice(2);
+  if(p.charAt(0)==="0")p=p.slice(1);
+  return "+967"+p;
+}
+function orderTotal(items){return items.reduce(function(a,it){return a+it.qty*it.price;},0);}
+if(typeof module!=="undefined"&&module.exports){module.exports={normalizeDigits:normalizeDigits,normalizePhone:normalizePhone,orderTotal:orderTotal};}
+
+if(typeof document!=="undefined"){
+var delivered={},stats={delivered:0,dup:0,rejected:0,dead:0},lastPayload=null;
+function $(id){return document.getElementById(id);}
+function log(kind,title,detail){
+  var d=document.createElement("div");d.className="ev "+kind;
+  d.innerHTML="<b></b><small></small>";d.querySelector("b").textContent=title;d.querySelector("small").textContent=detail||"";
+  $("log").prepend(d);
+}
+function render(){$("sDelivered").textContent=stats.delivered;$("sDup").textContent=stats.dup;$("sRejected").textContent=stats.rejected;$("sDead").textContent=stats.dead;}
+function readPayload(){
+  return {id:$("oid").value.trim(),phone:$("phone").value.trim(),
+    items:[{name:$("item").value.trim(),qty:Number(normalizeDigits($("qty").value))||0,price:Number(normalizeDigits($("price").value))||0}],
+    total:Number(normalizeDigits($("total").value))||0};
+}
+function attempt(payload,n,failFirst,failAlways,done){
+  var fails=failAlways||(failFirst&&n===1);
+  if(!fails)return done(true,n);
+  var wait=Math.pow(2,n); // 2,4,8s in production; compressed below for the demo
+  log("warn","المحاولة "+n+" فشلت — النظام المستقبِل لا يرد","إعادة بعد "+wait+" ثوانٍ (تراجع أسي؛ مضغوطة في العرض). الطلب محفوظ ولا يضيع.");
+  if(n>=3)return setTimeout(function(){done(false,n);},600);
+  setTimeout(function(){attempt(payload,n+1,failFirst,failAlways,done);},600);
+}
+function process(payload,forged){
+  if(forged){stats.rejected++;render();return log("bad","رُفض: توقيع HMAC غير صالح","الطلب المزوّر توقف عند الباب، قبل أي معالجة أو حفظ.");}
+  var expected=orderTotal(payload.items);
+  if(expected!==payload.total){stats.rejected++;render();return log("bad","رُفض: الإجمالي لا يطابق الأصناف","المتوقع "+expected+" والمُرسل "+payload.total+" — لا يُسلَّم طلب بأرقام متناقضة.");}
+  if(delivered[payload.id]){stats.dup++;render();return log("warn","duplicate — الطلب "+payload.id+" سُلّم سابقاً","إعادة إرسال الـWebhook لم تُسلّم الطلب مرتين. هذا هو منع التكرار.");}
+  var phone=normalizePhone(payload.phone);
+  attempt(payload,1,$("failFirst").checked,$("failAlways").checked,function(ok,tries){
+    if(ok){
+      delivered[payload.id]=true;stats.delivered++;render();
+      log("ok","سُلّم الطلب "+payload.id+" في المحاولة "+tries,"الهاتف المُطبَّع "+phone+" — إشعار واتساب جاهز: «تم استلام طلبك "+payload.id+" بمبلغ "+payload.total+"، شكراً لثقتك».");
+    }else{
+      stats.dead++;render();
+      log("bad","Dead Letter — الطلب "+payload.id+" موثّق بسبب الفشل","بعد ٣ محاولات بتراجع أسي حُفظ الطلب كاملاً في سجل Dead Letter لإعادة تشغيله يدوياً، بدل أن يضيع بصمت.");
+    }
+  });
+}
+$("send").onclick=function(){lastPayload=readPayload();process(lastPayload,false);};
+$("resend").onclick=function(){process(lastPayload||readPayload(),false);};
+$("forge").onclick=function(){process(readPayload(),true);};
+log("","جاهز — أرسل أول Webhook","ثم جرّب: إعادة الإرسال نفسه، التوقيع المزوّر، تعطيل المستقبِل، أو تغيير الإجمالي.");
+}
+</script>
+</body>
+</html>
