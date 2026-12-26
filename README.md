@@ -32,3 +32,12 @@ Python 3 قياسي فقط (بلا تبعيات) · HMAC-SHA256 · SQLite · Dec
 Production-pattern order integration for Arabic stores: HMAC-signed webhooks, Arabic payload normalisation (Arabic-Indic digits, local→international phones, exact Decimal totals with mismatch rejection), SQLite idempotency so a resent webhook never delivers twice, exponential-backoff retries with a dead-letter ledger, and a ready-to-send Arabic customer notification. Pure Python stdlib, 16 passing tests, runnable demo and HTTP server included.
 
 بناء: عبد العليم الرفيد — github.com/alrfide
+
+---
+
+## اطلب نظاماً مشابهاً لنشاطك
+
+أبني مواقع وأنظمة عربية RTL للمطاعم والمتاجر والعيادات والمعاهد: صفحة طلب واتساب، منيو QR، حجز مواعيد، لوحة تحكم، أو شات بوت دعم — بتصميم بهوية نشاطك وتسليم سريع.
+
+- واتساب: https://wa.me/967771796368
+- ملفي وخدماتي على Contra: https://contra.com/abdulaleem_alrfide_gvhbctkn
